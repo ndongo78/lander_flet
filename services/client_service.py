@@ -1,5 +1,5 @@
 from dataclasses import dataclass, field
-from landscape_manager.models.client import Client
+from models.client import Client
 from uuid import UUID
 
 @dataclass
@@ -27,12 +27,14 @@ class ClientService:
         if client.name == name:
           return client
           
-    def update_client(self,client_id: UUID,client:Client):
+    def update_client(self,client_id: UUID,client_to:Client):
       
       for client in self.clients:
+        
         if client.id == client_id:
-          #client.name=new_name
-          print("sel")
+          client.name= client_to.name
+          client.phone= client_to.phone
+          
           return True
       # client= next(
       #   (client for client in self.clients if client.id == client_id),
@@ -44,10 +46,12 @@ class ClientService:
       print("Not found")  
       return False
       
-    def delete_client(self,name):
+    def delete_client(self,client_id: UUID):
       
       for client in self.clients:
-        if client.name == name:
+        
+        if client.id == client_id:
+          print(f'id client: {client}')
           self.clients.remove(client) 
           return True
          

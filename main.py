@@ -1,8 +1,17 @@
-from landscape_manager.services.client_service import ClientService
-from landscape_manager.models.client import Client
-from random import uniform
-from uuid import uuid4
-import flet as ft
+
+from services.client_service import ClientService
+# from models.client import Client
+# from random import uniform
+# from uuid import uuid4, UUID
+# import flet as ft
+
+from flet import Page, run, AppView
+
+from services.client_service import ClientService
+from ui.root_drawer import root_drawer
+from ui.app_bar_screen import root_appBar
+from ui.client_screen import client_screen
+
 
 
 client_service = ClientService()
@@ -70,128 +79,32 @@ client_service = ClientService()
         
 #     )
 
-def main(page: ft.Page):
+
+
+
+client_service = ClientService()
+
+
+def main(page: Page):
     page.title = "Landscape Manager"
-    n_name= ""
-    n_phone= ""
-    is_update= False
-    selected_client = None
-    
-    name = ft.TextField(label="Nom")
-    phone = ft.TextField(label="Téléphone")
-    selected_client = None
-
     
     
-    client_list = ft.ListView(
-        spacing=10,
+    async def handle_show_drawer():
+        await page.show_drawer()
         
-    )
+    page.appbar= root_appBar(handle_show_drawer)
+    page.drawer= root_drawer()
     
-    def refresh_clients():
-        client_list.controls.clear()
-        
-        for client in client_service.clients:
-            client_list.controls.append(
-                ft.Row(
-                    controls=[
-                        ft.Text(client.name),
-                        ft.Text(client.phone),
-                        ft.IconButton(
-                          icon= ft.Icons.EDIT,
-                          icon_color= ft.Colors.BLUE,
-                          on_click=lambda e,c=client:edit_client(client)
-                          ),
-                          ft.IconButton(
-                            icon=ft.Icons.DELETE, icon_color= ft.Colors.RED
-                            ),
-                    
-                    ]
-                )
-            )
-
-    def handle_change(e):
-      print(e)
-      
-    def add_client(e):
-        refresh_clients()
-        new_client = Client(
-            id=uuid4(),
-            name=name.value,
-            phone=phone.value,
-        )
-
-        client_service.add_client(new_client)
-
-        refresh_clients()
-
-        name.value = ""
-        phone.value = ""
-
-        page.update()
-    
-    def edit_client(client: Client):
-      nonlocal is_update, selected_client
-      # print(f"id:  {client.id}")
-      name.value= client.name
-      phone.value= client.phone
-      is_update= True
-      selected_client= client
-      submit_button.content="Update "
-      # client.update_client(client.name,name.value)
-      page.update()
-      
-    def handle_edit(e):
-      print("client")
-      nonlocal is_update, selected_client
-      print(f" selected_client {selected_client}")
-      new_up= Client(
-        name= name,
-        phone= phone,
-        id= selected_client.id
-        )
-      client_service.update_client(selected_client.id,new_up)
-      is_update= True
-      selected_client= None
-      submit_button.content= "Ajouter  client"
-      page.update()
-      
-    def submit_client(e):
-      if is_update:
-        handle_edit(e)
-      else:
-        add_client(e)
-        
-    submit_button = ft.Button(
-        content="Ajouter client",
-        on_click= submit_client
-    )  
-      
     page.add(
-        ft.SafeArea(
-            content=ft.Column(
-                controls=[
-                  
-                    ft.Text("Mes clients", size=30),
-                    name,
-                    # ft.TextField(
-                    #   label="Nom",
-                    #   on_change=handle_change
-                    #   ),
-                    phone,
-                    submit_button,
-                    # ft.ElevatedButton(
-                    #   "Update client" if is_update else "Ajouter client",
-                    #     on_click=add_client,
-                    # ),
-                    client_list,
-                ]
-            )
+        client_screen(
+            page=page,
+            client_service=client_service,
         )
     )
 
-ft.run(
+
+run(
     main,
-    view=ft.AppView.WEB_BROWSER,
+    view=AppView.WEB_BROWSER,
     port=8550,
 )
